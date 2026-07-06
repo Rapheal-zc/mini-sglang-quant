@@ -30,6 +30,9 @@ def create_kvcache_pool(
     page_size: int,
     dtype: torch.dtype,
     device: torch.device,
+    kvarn_qdq_mode: str = "none",
+    kvarn_qdq_bits: int = 4,
+    kvarn_qdq_group_size: int = 128,
 ) -> BaseKVCachePool:
     from .mha_pool import MHAKVCache  # TODO: support other variants (e.g. MLA)
 
@@ -41,6 +44,9 @@ def create_kvcache_pool(
         head_dim=model_config.head_dim,
         device=device,
         dtype=dtype,
+        kvarn_qdq_mode=kvarn_qdq_mode,
+        kvarn_qdq_bits=kvarn_qdq_bits,
+        kvarn_qdq_group_size=kvarn_qdq_group_size,
     )
 
 

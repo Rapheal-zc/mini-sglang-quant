@@ -19,10 +19,10 @@ def _run_scheduler(args: ServerArgs, ack_queue: mp.Queue[str]) -> None:
 
     with torch.inference_mode():
         scheduler = Scheduler(args)
-        scheduler.sync_all_ranks()
+        scheduler.sync_all_ranks()   #同步所有rank都初始化完成
 
         if args.tp_info.is_primary():
-            ack_queue.put("Scheduler is ready")
+            ack_queue.put("Scheduler is ready")  #rank0通知子进程
 
         if args.silent_output:
             logging.disable(logging.INFO)
@@ -56,6 +56,7 @@ def launch_server(run_shell: bool = False) -> None:
         # so that we can guarantee all subprocesses are ready
         ack_queue: mp.Queue[str] = mp.Queue()
 
+        #tp有几张卡并行就起几个scheduler进程
         for i in range(world_size):
             new_args = replace(
                 server_args,
@@ -107,6 +108,9 @@ def launch_server(run_shell: bool = False) -> None:
         # - num_tokenizers tokenizers
         # - 1 detokenizer
         # Total acks expected: 1 + num_tokenizers + 1 = num_tokenizers + 2
+        #主进程启动子进程
+        #子进程初始化完成后往队列里发一句 ready
+        #主进程等收到 ready 再继续
         for _ in range(num_tokenizers + 2):
             logger.info(ack_queue.get())
 

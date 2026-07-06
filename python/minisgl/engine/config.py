@@ -29,6 +29,11 @@ class EngineConfig:
     use_pynccl: bool = True
     max_seq_len_override: int | None = None
     num_page_override: int | None = None  # if not None, will override the number of pages
+    # BEGIN KVARN_QDQ
+    kvarn_qdq_mode: str = "none"
+    kvarn_qdq_bits: int = 4
+    kvarn_qdq_group_size: int = 128
+    # END KVARN_QDQ
 
     @cached_property
     def hf_config(self):

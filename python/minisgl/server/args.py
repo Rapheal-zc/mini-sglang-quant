@@ -210,6 +210,31 @@ def parse_args(args: List[str], run_shell: bool = False) -> Tuple[ServerArgs, bo
         help="The KV cache management strategy.",
     )
 
+    # BEGIN KVARN_QDQ
+    parser.add_argument(
+        "--kvarn-qdq-mode",
+        type=str,
+        default=ServerArgs.kvarn_qdq_mode,
+        choices=["none", "raw", "hadamard"],
+        help=(
+            "Store-side K-cache fake QDQ mode. 'raw' QDQs K directly; "
+            "'hadamard' QDQs K in Hadamard space then rotates it back before store."
+        ),
+    )
+    parser.add_argument(
+        "--kvarn-qdq-bits",
+        type=int,
+        default=ServerArgs.kvarn_qdq_bits,
+        help="Bit width for store-side K-cache fake QDQ.",
+    )
+    parser.add_argument(
+        "--kvarn-qdq-group-size",
+        type=int,
+        default=ServerArgs.kvarn_qdq_group_size,
+        help="Only cache blocks with this many stored tokens are fake-QDQ'd.",
+    )
+    # END KVARN_QDQ
+
     parser.add_argument(
         "--moe-backend",
         default=ServerArgs.moe_backend,

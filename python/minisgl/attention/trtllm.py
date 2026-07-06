@@ -54,7 +54,7 @@ class TensorRTLLMBackend(BaseAttnBackend):
 
         metadata = batch.attn_metadata
         assert isinstance(metadata, TRTLLMMetadata)
-        self.kvcache.store_kv(k, v, batch.out_loc, layer_id)
+        self.kvcache.store_kv(k, v, batch.out_loc, layer_id, reqs=batch.padded_reqs)
         kv_cache = (self.kvcache.k_cache(layer_id), self.kvcache.v_cache(layer_id))
 
         if batch.is_prefill:

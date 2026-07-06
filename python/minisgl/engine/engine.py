@@ -60,6 +60,11 @@ class Engine:
             page_size=config.page_size,
             device=self.device,
             dtype=self.dtype,
+            # BEGIN KVARN_QDQ
+            kvarn_qdq_mode=config.kvarn_qdq_mode,
+            kvarn_qdq_bits=config.kvarn_qdq_bits,
+            kvarn_qdq_group_size=config.kvarn_qdq_group_size,
+            # END KVARN_QDQ
         )
 
         # ======================= Page table initialization ========================
@@ -195,6 +200,8 @@ class Engine:
                 logits = self.graph_runner.replay(batch)
             else:
                 logits = self.model.forward()
+
+        self.kv_cache.quantize_completed_k_groups(batch.reqs, self.page_table)
 
         for req in batch.reqs:
             req.complete_one()
