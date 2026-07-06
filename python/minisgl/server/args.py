@@ -210,6 +210,61 @@ def parse_args(args: List[str], run_shell: bool = False) -> Tuple[ServerArgs, bo
         help="The KV cache management strategy.",
     )
 
+    # BEGIN OFFLINE_KV_QDQ
+    parser.add_argument(
+        "--k-quant-source",
+        type=str,
+        default=ServerArgs.k_quant_source,
+        choices=["none", "online", "offline"],
+        help="K-cache quantization source: none, online dynamic QDQ, or offline static metadata.",
+    )
+    parser.add_argument(
+        "--v-quant-source",
+        type=str,
+        default=ServerArgs.v_quant_source,
+        choices=["none", "online", "offline"],
+        help="V-cache quantization source: none, online dynamic QDQ, or offline static metadata.",
+    )
+    parser.add_argument(
+        "--k-quant-mode",
+        type=str,
+        default=ServerArgs.k_quant_mode,
+        choices=["raw", "hadamard"],
+        help="K-cache quantization mode for online/offline K: raw per-channel or Hadamard-space per-channel.",
+    )
+    parser.add_argument(
+        "--kv-quant-metadata-path",
+        type=str,
+        default=ServerArgs.kv_quant_metadata_path,
+        help="Directory containing crossingbits quantize_config.json and kv_scales.pth for offline KV QDQ.",
+    )
+    # END OFFLINE_KV_QDQ
+
+    # BEGIN KVARN_QDQ
+    parser.add_argument(
+        "--kvarn-qdq-mode",
+        type=str,
+        default=ServerArgs.kvarn_qdq_mode,
+        choices=["none", "raw", "hadamard"],
+        help=(
+            "Store-side K-cache fake QDQ mode. 'raw' QDQs K directly; "
+            "'hadamard' QDQs K in Hadamard space then rotates it back before store."
+        ),
+    )
+    parser.add_argument(
+        "--kvarn-qdq-bits",
+        type=int,
+        default=ServerArgs.kvarn_qdq_bits,
+        help="Bit width for store-side K-cache fake QDQ.",
+    )
+    parser.add_argument(
+        "--kvarn-qdq-group-size",
+        type=int,
+        default=ServerArgs.kvarn_qdq_group_size,
+        help="Only cache blocks with this many stored tokens are fake-QDQ'd.",
+    )
+    # END KVARN_QDQ
+
     parser.add_argument(
         "--moe-backend",
         default=ServerArgs.moe_backend,
@@ -235,6 +290,10 @@ def parse_args(args: List[str], run_shell: bool = False) -> Tuple[ServerArgs, bo
 
     if kwargs["model_path"].startswith("~"):
         kwargs["model_path"] = os.path.expanduser(kwargs["model_path"])
+    # BEGIN OFFLINE_KV_QDQ
+    if kwargs["kv_quant_metadata_path"] is not None and kwargs["kv_quant_metadata_path"].startswith("~"):
+        kwargs["kv_quant_metadata_path"] = os.path.expanduser(kwargs["kv_quant_metadata_path"])
+    # END OFFLINE_KV_QDQ
 
     if kwargs["model_source"] == "modelscope":
         model_path = kwargs["model_path"]

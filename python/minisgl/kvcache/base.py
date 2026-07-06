@@ -21,8 +21,10 @@ class BaseKVCachePool(ABC):
 
     @abstractmethod
     def store_kv(
-        self, k: torch.Tensor, v: torch.Tensor, out_loc: torch.Tensor, layer_id: int
+        self, k: torch.Tensor, v: torch.Tensor, out_loc: torch.Tensor, layer_id: int, reqs=None
     ) -> None: ...
+
+    def quantize_completed_k_groups(self, reqs, page_table: torch.Tensor) -> None: ...
 
     @property
     @abstractmethod

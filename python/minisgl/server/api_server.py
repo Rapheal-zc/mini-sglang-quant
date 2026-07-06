@@ -450,3 +450,14 @@ def run_api_server(config: ServerArgs, start_backend: Callable[[], None], run_sh
         uvicorn.run(app, host=host, port=port)
     else:
         asyncio.run(shell())
+
+
+'''
+send_tokenizer:
+  API server -> tokenizer
+  发送 TokenizeMsg / AbortMsg
+
+recv_tokenizer:
+  tokenizer -> API server
+  接收 UserReply
+'''

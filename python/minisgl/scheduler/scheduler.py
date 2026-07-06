@@ -88,7 +88,7 @@ class Scheduler(SchedulerIOMixin):
         which can effectively hide CPU latency and improve GPU utilization.
         """
         blocking = not (
-            last_data is not None  # don't block if we have a batch to be processed
+            last_data is not None  # don't block if we have a batch to be processed，block=true为阻塞，无请求
             or self.prefill_manager.runnable
             or self.decode_manager.runnable
         )
@@ -166,6 +166,7 @@ class Scheduler(SchedulerIOMixin):
         self.finished_reqs = new_finished_reqs
         self.send_result(reply)
 
+    #处理tokenizer的消息
     def _process_one_msg(self, msg: BaseBackendMsg) -> None:
         if isinstance(msg, BatchBackendMsg):
             for msg in msg.data:
@@ -201,6 +202,7 @@ class Scheduler(SchedulerIOMixin):
         self.table_manager.free(req.table_idx)
         self.cache_manager.cache_req(req, finished=True)
 
+    #把一个逻辑 batch 准备成 engine 可以 forward 的输入
     def _prepare_batch(self, batch: Batch) -> ForwardInput:
         self.engine.graph_runner.pad_batch(batch)
         self.cache_manager.allocate_paged(batch.reqs)
@@ -258,7 +260,7 @@ def _make_input_tuple(batch: Batch, device: torch.device) -> Indice2D:
         offset += length
     return mapping_host.to(device, non_blocking=True), batch.positions.to(torch.int64)
 
-
+#构造把 next token 写回 token_pool 的位置
 def _make_write_tuple(batch: Batch, device: torch.device) -> Indice2D:
     mapping_list = [req.table_idx for req in batch.reqs]
     mapping_host = torch.tensor(mapping_list, dtype=torch.int64, pin_memory=True)
