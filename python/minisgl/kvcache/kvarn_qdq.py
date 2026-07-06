@@ -80,7 +80,7 @@ def maybe_qdq_v_for_store(
     v_view = _view_kv_by_head(v, head_dim)
     v_out = _empty_like_with_same_stride(v)
     v_out.copy_(_fake_quant_v_per_token_across_channels(v_view, bits).reshape_as(v))
-    return v
+    return v_out
 
 
 def qdq_completed_k_groups_in_cache(

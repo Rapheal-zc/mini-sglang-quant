@@ -29,6 +29,12 @@ class EngineConfig:
     use_pynccl: bool = True
     max_seq_len_override: int | None = None
     num_page_override: int | None = None  # if not None, will override the number of pages
+    # BEGIN OFFLINE_KV_QDQ
+    k_quant_source: str = "none"
+    v_quant_source: str = "none"
+    k_quant_mode: str = "raw"
+    kv_quant_metadata_path: str | None = None
+    # END OFFLINE_KV_QDQ
     # BEGIN KVARN_QDQ
     kvarn_qdq_mode: str = "none"
     kvarn_qdq_bits: int = 4

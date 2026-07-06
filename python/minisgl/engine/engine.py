@@ -60,6 +60,12 @@ class Engine:
             page_size=config.page_size,
             device=self.device,
             dtype=self.dtype,
+            # BEGIN OFFLINE_KV_QDQ
+            k_quant_source=config.k_quant_source,
+            v_quant_source=config.v_quant_source,
+            k_quant_mode=config.k_quant_mode,
+            kv_quant_metadata_path=config.kv_quant_metadata_path,
+            # END OFFLINE_KV_QDQ
             # BEGIN KVARN_QDQ
             kvarn_qdq_mode=config.kvarn_qdq_mode,
             kvarn_qdq_bits=config.kvarn_qdq_bits,

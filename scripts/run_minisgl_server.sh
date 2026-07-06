@@ -27,9 +27,14 @@ set +a
 : "${MAX_RUNNING_REQUESTS:=32}"
 : "${CUDA_GRAPH_MAX_BS:=32}"
 : "${MEMORY_RATIO:=0.85}"
-: "${CACHE_TYPE:=radix}"
+: "${CACHE_TYPE:=naive}"
 : "${NUM_TOKENIZER:=0}"
+: "${PAGE_SIZE:=16}"
 : "${DISABLE_PYNCCL:=0}"
+: "${K_QUANT_SOURCE:=none}"
+: "${V_QUANT_SOURCE:=none}"
+: "${K_QUANT_MODE:=raw}"
+: "${KV_QUANT_METADATA_PATH:=}"
 : "${KVARN_QDQ_MODE:=none}"
 : "${KVARN_QDQ_BITS:=4}"
 : "${KVARN_QDQ_GROUP_SIZE:=128}"
@@ -43,11 +48,16 @@ echo "  config=${CONFIG_PATH}"
 echo "  model=${MODEL_PATH}"
 echo "  tp=${TP_SIZE}"
 echo "  port=${PORT}"
-echo "  kvarn_qdq=${KVARN_QDQ_MODE}"
+echo "  k_quant=${K_QUANT_SOURCE}/${K_QUANT_MODE}"
+echo "  v_quant=${V_QUANT_SOURCE}"
+echo "  kv_metadata=${KV_QUANT_METADATA_PATH:-<none>}"
 
 EXTRA_ARGS=()
 if [[ "${DISABLE_PYNCCL}" == "1" || "${DISABLE_PYNCCL}" == "true" ]]; then
   EXTRA_ARGS+=(--disable-pynccl)
+fi
+if [[ -n "${KV_QUANT_METADATA_PATH}" ]]; then
+  EXTRA_ARGS+=(--kv-quant-metadata-path "${KV_QUANT_METADATA_PATH}")
 fi
 
 .venv/bin/python -m minisgl.server.launch \
@@ -64,6 +74,9 @@ fi
   --cache-type "${CACHE_TYPE}" \
   --num-tokenizer "${NUM_TOKENIZER}" \
   --page-size "${PAGE_SIZE}"\
+  --k-quant-source "${K_QUANT_SOURCE}" \
+  --v-quant-source "${V_QUANT_SOURCE}" \
+  --k-quant-mode "${K_QUANT_MODE}" \
   --kvarn-qdq-mode "${KVARN_QDQ_MODE}" \
   --kvarn-qdq-bits "${KVARN_QDQ_BITS}" \
   --kvarn-qdq-group-size "${KVARN_QDQ_GROUP_SIZE}" \
